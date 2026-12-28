@@ -1,3 +1,32 @@
+@font-face {
+  font-family: "Modam";
+  src: url("assets/font/modam-family-font/Modam-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
+  src: url("assets/font/modam-family-font/Modam-Medium.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
+  src: url("assets/font/modam-family-font/Modam-SemiBold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Modam";
+  src: url("assets/font/modam-family-font/Modam-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   --navy: #142f40;
   --teal: #078879;
