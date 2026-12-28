@@ -22,7 +22,7 @@
         onclone: (clonedDocument) => clonedDocument.documentElement.classList.add("capture-mode")
       });
       const now = new Date();
-      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}`;
+      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
       const link = document.createElement("a");
       link.download = `rasmesh-cost-report-${stamp}.png`;
       link.href = canvas.toDataURL("image/png");
