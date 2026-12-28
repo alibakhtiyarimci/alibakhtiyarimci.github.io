@@ -5,27 +5,29 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#142f40">
   <title>داشبورد هزینه‌ها | رسمش</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main class="page">
-  <header class="head"><div class="head-title"><div class="head-brand"><h1>داشبورد هزینه‌ها</h1><img class="brand-logo" src="assets/rasmesh/logo-rasmesh.png" alt="لوگوی رسمش"></div><p>نمای یکپارچه هزینه‌ها و تفکیک سرمایه‌ای و جاری</p></div><div class="head-actions"><button class="export-button export-control" id="exportPng" type="button" aria-label="دانلود تصویر PNG از داشبورد"><span class="export-icon" aria-hidden="true">⇩</span><span class="export-label">دانلود تصویر</span></button><div class="date">آخرین به‌روزرسانی: ۹ دی ۱۴۰۵</div></div></header>
+  <header class="head"><div class="head-title"><div class="head-brand"><h1>داشبورد هزینه‌ها</h1><img class="brand-logo" src="assets/rasmesh/logo-rasmesh.png" alt="لوگوی رسمش"></div><p>نمای یکپارچه هزینه‌ها و تفکیک سرمایه‌ای و جاری</p></div><div class="head-actions"><button class="export-button export-control" id="exportPng" type="button" aria-label="دانلود تصویر PNG از داشبورد"><span class="export-icon" aria-hidden="true">⇩</span><span class="export-label">دانلود تصویر</span></button><div class="date">آخرین به‌روزرسانی: ۶ دی ۱۴۰۵</div></div></header>
 
   <section class="cards" aria-label="شاخص‌های کلیدی">
     <article class="card"><span>کل هزینهٔ ثبت‌شده</span><strong>۸۶۸٫۰۱</strong><small>میلیارد ریال</small></article>
     <article class="card"><span>هزینهٔ تبلیغات</span><strong>۶۱۷٫۱۰</strong><small>میلیارد ریال</small></article>
     <article class="card"><span>کاربر جذب‌شده</span><strong>۷۵٬۵۱۳</strong><small>نفر</small></article>
-    <article class="card"><span>میانگین هزینه به‌ازای کاربر</span><strong>۱۱٫۴۹۵ میلیون</strong><small>ریال</small></article>
+    <article class="card"><span>میانگین هزینه به‌ازای کاربر · CAC</span><strong>۱۰٫۵۶۶ میلیون</strong><small>ریال</small></article>
   </section>
 
   <section class="main-panel panel" aria-labelledby="daily-title">
-    <div class="section-heading"><h2 id="daily-title">هزینهٔ روزانه به تفکیک سرفصل</h2><span class="unit">میلیارد ریال</span></div>
+    <div class="section-heading"><h2 id="daily-title">هزینهٔ روزانه به تفکیک سرفصل</h2><span class="unit">میلیارد ریال <i class="line-key"></i> کاربران جذب‌شدهٔ تجمعی</span></div>
     <div class="legend" aria-label="راهنمای سرفصل هزینه"><span><i class="dot ads"></i>تبلیغات</span><span><i class="dot incentive"></i>مشوق ثبت‌نام</span><span><i class="dot infra"></i>اپ و زیرساخت</span><span><i class="dot sms"></i>پیامک</span></div>
     <div class="chart-wrap">
       <div class="y-axis" aria-hidden="true"><span>۱۶۵</span><span>۱۱۰</span><span>۵۵</span><span>۰</span></div>
-      <div class="chart-area"><div class="chart" id="dailyChart" role="img" aria-label="نمودار میله‌ای انباشتهٔ هزینهٔ روزانه به تفکیک سرفصل"></div>
-        <div class="user-trend"><span class="trend-label">کاربران جذب‌شده در روز</span><svg id="userTrend" role="img" aria-label="روند روزانه کاربران جذب‌شده"></svg></div>
+      <div class="chart-area"><div class="chart" id="dailyChart" role="img" aria-label="نمودار هزینهٔ روزانه به تفکیک سرفصل همراه با خط کاربران تجمعی"><svg class="chart-overlay" id="acquiredCumulativeChart" aria-hidden="true"></svg></div>
+        <div class="user-trend"><span class="trend-label">تعداد کاربران جذب‌شده در هر روز</span><svg id="userTrend" role="img" aria-label="نمودار میله‌ای تعداد کاربران جذب‌شده در هر روز"></svg></div>
       </div>
+      <div class="right-axis" aria-hidden="true"><span>۸۰٬۰۰۰</span><span>۴۰٬۰۰۰</span><span>۰</span></div>
     </div>
   </section>
 
@@ -45,7 +47,22 @@
     <article class="panel cumulative">
       <div class="section-heading"><h2>روند تجمعی هزینه</h2><span class="unit">میلیارد ریال</span></div>
       <div class="cumulative-chart"><div class="cumulative-axis"><span>۸۶۸</span><span>۴۳۴</span><span>۰</span></div><svg id="cumulativeChart" role="img" aria-label="روند تجمعی هزینه از آغاز بازه"></svg></div>
-      <div class="cumulative-dates"><span>۲۳ آذر</span><span>۹ دی</span></div>
+      <div class="cumulative-dates"><span>۶ دی</span><span>۳۰ آذر</span><span>۲۳ آذر</span></div>
+    </article>
+    <article class="panel accounting">
+      <h2>تفکیک حسابداری پیشنهادی</h2>
+      <div class="accounting-items">
+        <div class="classbox">
+          <span>هزینه جاری · OpEx</span>
+          <strong>۸۲۰٫۲۴ میلیارد ریال</strong>
+          <p>تبلیغات، مشوق‌های ثبت‌نام، پیامک، میزبانی و خدمات سرور، راه‌اندازی و SSL.</p>
+        </div>
+        <div class="classbox cap">
+          <span>هزینه سرمایه‌ای · CapEx</span>
+          <strong>۱٫۷۸۲ میلیارد ریال</strong>
+          <p>کابل برق سرور، ماژول‌های شبکه و کابل‌های Patch Cord (با مالیات) که به‌صورت خرید قطعه ثبت شده‌اند.</p>
+        </div>
+      </div>
     </article>
   </section>
 </main>

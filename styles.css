@@ -43,6 +43,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
 .section-heading { display: flex; align-items: center; justify-content: space-between; }
 .panel h2 { margin: 0; padding-right: 9px; border-right: 4px solid var(--teal); border-radius: 3px; font-size: 16px; }
 .unit { color: var(--muted); font-size: 10px; }
+.line-key { display: inline-block; width: 17px; margin: 0 5px 3px; border-top: 2px solid var(--teal); vertical-align: middle; }
 .legend { display: flex; align-items: center; gap: 22px; margin: 10px 0 4px; font-size: 10px; }
 .legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .dot { width: 9px; height: 9px; display: inline-block; flex: none; border-radius: 50%; }
@@ -50,27 +51,34 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
 .dot.incentive, .segment.incentive, .mix-incentive { background: var(--orange); }
 .dot.infra, .segment.infra, .mix-infra { background: var(--purple); }
 .dot.sms, .segment.sms, .mix-sms { background: var(--coral); }
-.chart-wrap { display: grid; flex: 1; min-height: 230px; grid-template-columns: 36px minmax(0, 1fr); direction: ltr; }
+.chart-wrap { width: calc(100% + 40px); margin-right: -40px; display: grid; flex: 1; min-height: 230px; grid-template-columns: 36px minmax(0, 1fr) 40px; direction: ltr; }
 .y-axis { height: calc(100% - 78px); display: flex; flex-direction: column; justify-content: space-between; padding: 17px 4px 18px 0; color: var(--muted); font-size: 9px; text-align: right; }
+.right-axis { height: calc(100% - 78px); display: flex; flex-direction: column; justify-content: space-between; padding: 17px 0 18px 4px; color: var(--teal); font-size: 8px; text-align: left; white-space: nowrap; }
 .chart-area { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
-.chart { display: grid; flex: 1; min-height: 145px; grid-template-columns: repeat(17, minmax(0, 1fr)); gap: 5px; padding: 18px 5px 0; border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(25% - 1px), #e8eef1 calc(25% - 1px), #e8eef1 25%); }
-.day-group { min-width: 0; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) 20px; justify-items: center; text-align: center; }
+.chart { position: relative; isolation: isolate; display: grid; flex: 1; min-height: 145px; grid-template-columns: repeat(var(--day-count, 17), minmax(0, 1fr)); gap: 5px; padding: 18px 5px 0; border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(25% - 1px), #e8eef1 calc(25% - 1px), #e8eef1 25%); }
+.chart-overlay { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.acquired-cumulative-line { fill: none; stroke: #126d66; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.acquired-cumulative-point { fill: #fff; stroke: #126d66; stroke-width: 1.5; }
+.day-group { position: relative; z-index: 1; min-width: 0; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) 20px; justify-items: center; text-align: center; }
 .bar-plot { width: 100%; max-width: 55px; min-height: 0; position: relative; display: flex; align-items: end; justify-content: center; }
-.stacked-bar { width: min(32px, 82%); min-height: 0; display: flex; flex-direction: column-reverse; overflow: hidden; border-radius: 5px 5px 0 0; }
+.stacked-bar { width: min(32px, 82%); min-height: 0; display: flex; flex-direction: column-reverse; overflow: hidden; border-radius: 5px; }
 .segment { position: relative; width: 100%; min-height: 1px; display: flex; align-items: center; justify-content: center; overflow: hidden; color: white; font-size: 8px; }
-.segment:first-child { border-radius: 4px 4px 0 0; }
+.segment:first-child { border-radius: 0 0 4px 4px; }
 .bar-total { position: absolute; z-index: 2; left: 50%; transform: translate(-50%, -3px); color: var(--ink); font-size: 9px; white-space: nowrap; }
 .day-date { color: var(--muted); font-size: 9px; white-space: nowrap; }
 .user-trend { height: 54px; flex: none; position: relative; padding-top: 14px; border-top: 1px solid #edf1f3; }
 .trend-label { position: absolute; top: 2px; right: 0; z-index: 1; padding: 0 4px 0 7px; background: #fff; color: var(--muted); font-size: 9px; }
 #userTrend { position: absolute; inset: 14px 0 0; width: 100%; height: 39px; overflow: visible; }
-.users-line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.users-point { fill: #fff; stroke: var(--teal); stroke-width: 2; }
+.users-bar { fill: var(--teal); }
+.user-value { fill: var(--ink); font-size: 8px; font-family: inherit; font-weight: 600; }
 
-.lower-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 10px; height: 180px; flex: none; margin-top: 10px; }
+.lower-grid { display: grid; grid-template-columns: .78fr .78fr 1.44fr; gap: 10px; height: 214px; flex: none; margin-top: 10px; }
 .lower-grid .panel { min-height: 0; overflow: hidden; }
 .breakdown h2, .cumulative h2 { margin-bottom: 9px; }
 .mix { width: 100%; height: 22px; display: flex; direction: ltr; overflow: hidden; margin: 9px 0 10px; border-radius: 999px; }
+.mix > span { position: relative; height: 100%; flex: none; }
+.mix-label { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 7px; font-weight: 700; white-space: nowrap; }
+.mix-incentive .mix-label { color: #3e300f; }
 .mix-ads, .mix-incentive, .mix-infra, .mix-sms { height: 100%; }
 .breakdown-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
 .breakdown-list > div { min-width: 0; display: grid; grid-template-columns: 10px 1fr auto auto; align-items: center; gap: 6px; font-size: 10px; }
@@ -84,6 +92,14 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
 .cumulative-line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cumulative-point { fill: #fff; stroke: var(--teal); stroke-width: 1.5; }
 .cumulative-dates { display: flex; justify-content: space-between; padding: 4px 2px 0; color: var(--muted); font-size: 9px; }
+.accounting h2 { margin-bottom: 9px; }
+.accounting-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.classbox { min-width: 0; padding: 9px 10px; background: #f7f9fa; border-right: 3px solid var(--teal); border-radius: 10px; }
+.classbox.cap { border-color: var(--orange); }
+.classbox span { display: block; color: var(--muted); font-size: 9px; }
+.classbox strong { display: block; margin: 4px 0; color: var(--teal); font-size: 12px; }
+.classbox.cap strong { color: #a97517; }
+.classbox p { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
 
 @media (min-width: 851px) {
   .page { height: 100vh; min-height: 720px; display: flex; flex-direction: column; overflow: hidden; padding: 18px 24px 14px; }
@@ -110,14 +126,17 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
   .date { font-size: 12px; }
   .cards { grid-template-columns: repeat(2, 1fr); }
   .main-panel { min-height: 440px; }
-  .chart-wrap { min-height: 290px; grid-template-columns: 28px minmax(0, 1fr); }
+  .chart-wrap { width: calc(100% + 27px); margin-right: -27px; min-height: 290px; grid-template-columns: 28px minmax(0, 1fr) 27px; }
+  .right-axis { padding-left: 1px; font-size: 7px; }
   .chart { gap: 2px; padding-right: 2px; padding-left: 2px; }
   .bar-total { font-size: 7px; }
   .stacked-bar { width: min(25px, 86%); }
   .day-date { font-size: clamp(6px, 1.7vw, 9px); }
   .segment { font-size: 6px; }
+  .user-value { font-size: 6px; }
   .lower-grid { grid-template-columns: 1fr; height: auto; }
   .lower-grid .panel { min-height: 175px; }
+  .accounting-items { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 480px) {
   .card strong { font-size: 17px; }
@@ -125,7 +144,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
   .legend { justify-content: center; gap: 8px; font-size: 8px; }
   .chart { gap: 1px; }
   .day-date { font-size: 6px; }
+  .user-value { font-size: 5px; }
   .breakdown-list { gap: 8px 5px; }
+  .accounting-items { grid-template-columns: 1fr; }
 }
 @media print {
   @page { size: A4 landscape; margin: 0; }

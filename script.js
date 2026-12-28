@@ -14,11 +14,9 @@
     { date: "۴ دی", ads: 128.680263, incentive: 0, infra: 0, sms: 0, users: 9396 },
     { date: "۵ دی", ads: 0, incentive: 0, infra: 0, sms: 0, users: 6304 },
     { date: "۶ دی", ads: 0, incentive: 0, infra: 0, sms: 0, users: 1003 },
-    { date: "۷ دی", ads: 0, incentive: 0, infra: 0, sms: 0, users: null },
-    { date: "۸ دی", ads: 0, incentive: 0, infra: 0, sms: 0, users: null },
-    { date: "۹ دی", ads: 0, incentive: 0, infra: 0, sms: 0, users: null }
   ];
   const chart = document.getElementById("dailyChart");
+  chart.style.setProperty("--day-count", daily.length);
   const max = 165;
   const series = [
     { key: "ads", name: "تبلیغات", color: "ads" },
@@ -29,6 +27,15 @@
   const number = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 }).format(value);
   const decimal = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
   const svgNS = "http://www.w3.org/2000/svg";
+
+  document.querySelectorAll(".mix > span").forEach((segment) => {
+    const percentage = Number.parseFloat(segment.style.width);
+    const label = document.createElement("span");
+    label.className = "mix-label";
+    label.textContent = `${decimal(percentage)}٪`;
+    segment.append(label);
+    if (label.getBoundingClientRect().width + 6 > segment.getBoundingClientRect().width) label.remove();
+  });
 
   daily.forEach((day) => {
     const total = series.reduce((sum, item) => sum + day[item.key], 0);
@@ -53,10 +60,10 @@
       const segment = document.createElement("div");
       segment.className = `segment ${item.color}`;
       segment.style.height = `${(amount / total) * 100}%`;
-      segment.title = `${item.name}: ${amount.toFixed(2)} میلیارد ریال (${((amount / total) * 100).toFixed(1)}٪)`;
+      segment.title = `${item.name}: ${decimal(amount)} میلیارد ریال (${decimal((amount / total) * 100)}٪)`;
       if ((amount / total) * (total / max) > 0.105) {
         const share = document.createElement("span");
-        share.textContent = `${Math.round((amount / total) * 100)}٪`;
+        share.textContent = `${number(Math.round((amount / total) * 100))}٪`;
         segment.append(share);
       }
       bar.append(segment);
@@ -70,7 +77,7 @@
     chart.append(group);
   });
 
-  const drawLine = (svg, values, maxValue, fill = false) => {
+  const drawLine = (svg, values, maxValue, fill = false, reverseX = false) => {
     const width = svg.clientWidth;
     const height = svg.clientHeight;
     if (!width || !height) return;
@@ -78,7 +85,7 @@
     svg.replaceChildren();
     const positions = values.map((value, index) => ({
       value,
-      x: (index + 0.5) * width / values.length,
+      x: reverseX ? width - (index + 0.5) * width / values.length : (index + 0.5) * width / values.length,
       y: height - 5 - (value / maxValue) * (height - 12)
     }));
     let segment = [];
@@ -101,7 +108,7 @@
         circle.setAttribute("r", fill ? "2.2" : "2.8");
         circle.setAttribute("class", fill ? "cumulative-point" : "users-point");
         const title = document.createElementNS(svgNS, "title");
-        title.textContent = `${daily[point.index].date}: ${number(point.value)} ${fill ? "میلیارد ریال تجمعی" : "کاربر جذب‌شده"}`;
+        title.textContent = `${daily[point.index].date}: ${decimal(point.value)} ${fill ? "میلیارد ریال تجمعی" : "کاربر جذب‌شده"}`;
         circle.append(title);
         svg.append(circle);
       });
@@ -118,9 +125,13 @@
   const userTrend = document.getElementById("userTrend");
   const cumulativeChart = document.getElementById("cumulativeChart");
   const cumulative = [];
+  const cumulativeUsers = [];
+  let acquired = 0;
   daily.reduce((sum, day) => {
     const total = series.reduce((daySum, item) => daySum + day[item.key], 0);
     cumulative.push(sum + total);
+    acquired += day.users || 0;
+    cumulativeUsers.push(acquired);
     return sum + total;
   }, 0);
   const renderTrends = () => {
@@ -131,39 +142,57 @@
     userTrend.replaceChildren();
     const barPlots = [...chart.querySelectorAll(".bar-plot")];
     const svgLeft = userTrend.getBoundingClientRect().left;
-    const points = daily.map((day, index) => ({
-      value: day.users,
-      x: barPlots[index].getBoundingClientRect().left + barPlots[index].getBoundingClientRect().width / 2 - svgLeft,
-      y: height - 5 - ((day.users || 0) / 10000) * (height - 12),
-      index
-    }));
-    let segment = [];
-    const addUsersSegment = () => {
-      if (!segment.length) return;
-      if (segment.length > 1) {
-        const line = document.createElementNS(svgNS, "polyline");
-        line.setAttribute("points", segment.map((point) => `${point.x},${point.y}`).join(" "));
-        line.setAttribute("class", "users-line");
-        userTrend.append(line);
-      }
-      segment.forEach((point) => {
-        const circle = document.createElementNS(svgNS, "circle");
-        circle.setAttribute("cx", point.x);
-        circle.setAttribute("cy", point.y);
-        circle.setAttribute("r", "2.8");
-        circle.setAttribute("class", "users-point");
-        const title = document.createElementNS(svgNS, "title");
-        title.textContent = `${daily[point.index].date}: ${number(point.value)} کاربر جذب‌شده`;
-        circle.append(title);
-        userTrend.append(circle);
-      });
-      segment = [];
-    };
-    points.forEach((point) => {
-      if (point.value === null) addUsersSegment();
-      else segment.push(point);
+    daily.forEach((day, index) => {
+      if (day.users === null) return;
+      const box = barPlots[index].getBoundingClientRect();
+      const center = box.left + box.width / 2 - svgLeft;
+      const barWidth = Math.max(5, Math.min(14, box.width * 0.48));
+      const barHeight = Math.max(2, (day.users / 10000) * (height - 9));
+      const barTop = height - 4 - barHeight;
+      const rect = document.createElementNS(svgNS, "rect");
+      rect.setAttribute("x", center - barWidth / 2);
+      rect.setAttribute("y", barTop);
+      rect.setAttribute("width", barWidth);
+      rect.setAttribute("height", barHeight);
+      rect.setAttribute("rx", "3");
+      rect.setAttribute("class", "users-bar");
+      const title = document.createElementNS(svgNS, "title");
+      title.textContent = `${day.date}: ${number(day.users)} کاربر جذب‌شده`;
+      rect.append(title);
+      const value = document.createElementNS(svgNS, "text");
+      value.setAttribute("x", center);
+      value.setAttribute("y", Math.max(8, barTop - 2));
+      value.setAttribute("text-anchor", "middle");
+      value.setAttribute("class", "user-value");
+      value.textContent = number(day.users);
+      userTrend.append(rect, value);
     });
-    addUsersSegment();
+    const cumulativeSvg = document.getElementById("acquiredCumulativeChart");
+    const chartRect = chart.getBoundingClientRect();
+    cumulativeSvg.setAttribute("viewBox", `0 0 ${chart.clientWidth} ${chart.clientHeight}`);
+    cumulativeSvg.replaceChildren();
+    const cumulativePoints = daily.map((day, index) => {
+      const box = barPlots[index].getBoundingClientRect();
+      return {
+        x: box.left + box.width / 2 - chartRect.left,
+        y: box.top - chartRect.top + box.height * (1 - cumulativeUsers[index] / 80000)
+      };
+    });
+    const cumulativeLine = document.createElementNS(svgNS, "polyline");
+    cumulativeLine.setAttribute("points", cumulativePoints.map((point) => `${point.x},${point.y}`).join(" "));
+    cumulativeLine.setAttribute("class", "acquired-cumulative-line");
+    cumulativeSvg.append(cumulativeLine);
+    cumulativePoints.forEach((point, index) => {
+      const circle = document.createElementNS(svgNS, "circle");
+      circle.setAttribute("cx", point.x);
+      circle.setAttribute("cy", point.y);
+      circle.setAttribute("r", "2.5");
+      circle.setAttribute("class", "acquired-cumulative-point");
+      const title = document.createElementNS(svgNS, "title");
+      title.textContent = `${daily[index].date}: ${number(cumulativeUsers[index])} کاربر تجمعی`;
+      circle.append(title);
+      cumulativeSvg.append(circle);
+    });
     drawLine(cumulativeChart, cumulative, 900, true);
   };
   renderTrends();
