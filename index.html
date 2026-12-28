@@ -1,24 +1,55 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>داشبورد هزینه‌ها | رسمش</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#142f40">
+  <title>داشبورد هزینه‌ها | رسمش</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body><main class="page">
-<header class="head"><div class="head-title"><div class="head-brand"><h1>داشبورد هزینه‌ها</h1><img class="brand-logo" src="assets/rasmesh/logo-rasmesh.png" alt="لوگوی رسمش"></div><p>نمای یکپارچه هزینه‌ها و تفکیک سرمایه‌ای و جاری</p></div><div class="head-actions"><button class="export-button export-control" id="exportPng" type="button" aria-label="دانلود تصویر PNG از داشبورد"><span class="export-icon" aria-hidden="true">⇩</span><span class="export-label">دانلود تصویر</span></button><div class="date">آخرین به‌روزرسانی: ۹ دی ۱۴۰۵</div></div></header>
-<section class="cards">
-<div class="card"><span>کل هزینه ثبت‌شده</span><strong>۸۲۲٫۰۲ میلیارد</strong><small>ریال</small></div>
-<div class="card"><span>هزینه جاری · OpEx</span><strong>۸۲۰٫۲۴ میلیارد</strong><small>۹۹٫۷۸٪ از کل · ریال</small></div>
-<div class="card"><span>هزینه سرمایه‌ای · CapEx</span><strong>۱٫۷۸۲ میلیارد</strong><small>۰٫۲۲٪ از کل · ریال</small></div>
-<div class="card"><span>کاربر جذب‌شده در جدول تجمیعی</span><strong>۷۵٬۵۱۳</strong><small>میانگین هزینه: ۱۰٬۸۸۵ ریال به‌ازای هر کاربر</small></div>
-</section>
-<section class="grid">
-<article class="panel"><h2>ترکیب هزینه بر اساس سرفصل</h2><div class="mix"><div style="width:75.07%;background:var(--blue)">تبلیغات · ۷۵٫۰۷٪</div><div style="width:21.23%;background:var(--orange)">مشوق · ۲۱٫۲۳٪</div><div style="width:2.94%;background:var(--purple)"></div><div style="width:.76%;background:var(--coral)"></div></div><div class="legend">
-<div class="leg"><i class="dot" style="background:var(--blue)"></i>تبلیغات <b>۶۱۷٫۱۰ میلیارد</b></div><div class="leg"><i class="dot" style="background:var(--orange)"></i>مشوق ثبت‌نام <b>۱۷۴٫۵۱ میلیارد</b></div><div class="leg"><i class="dot" style="background:var(--purple)"></i>اپ و زیرساخت <b>۲۴٫۱۷ میلیارد</b></div><div class="leg"><i class="dot" style="background:var(--coral)"></i>پیامک <b>۶٫۲۳ میلیارد</b></div></div><div class="note">مبالغ بر حسب ریال هستند. سرفصل جوایز، USSD و مرکز تماس در فایل تجمیعی صفر یا خالی ثبت شده‌اند.</div></article>
-<article class="panel"><h2>تفکیک حسابداری پیشنهادی</h2><div class="classification"><div class="classbox"><span>هزینه جاری · OpEx</span><strong>۸۲۰٫۲۴ میلیارد ریال</strong><p>تبلیغات، مشوق‌های ثبت‌نام، پیامک، میزبانی و خدمات سرور، راه‌اندازی و SSL.</p></div><div class="classbox cap"><span>هزینه سرمایه‌ای · CapEx</span><strong>۱٫۷۸۲ میلیارد ریال</strong><p>کابل برق سرور، ماژول‌های شبکه و کابل‌های Patch Cord (با مالیات) که به‌صورت خرید قطعه ثبت شده‌اند.</p></div></div><div class="note">طبقه‌بندی موقت بر اساس شرح اقلام فایل هزینه سرور است؛ تأیید نهایی CapEx به عمر مفید، کنترل دارایی و حد نصاب سرمایه‌ای شرکت وابسته است.</div></article>
-<article class="panel daily"><h2>روند هزینه روزانه <span class="unit">میلیارد ریال · مجموع هزینه‌های جدول تجمیعی</span></h2><div class="chart">
-<div class="col" title="۲۳ آذر: ۶۰٫۴۴"><i style="height:36.8%"></i><label>۲۳ آذر</label></div><div class="col" title="۲۴ آذر: ۹۵٫۷۷"><i style="height:58.3%"></i><label>۲۴ آذر</label></div><div class="col" title="۲۵ آذر: ۴۶٫۶۵"><i style="height:28.4%"></i><label>۲۵ آذر</label></div><div class="col" title="۲۶ آذر: ۴۰٫۷۳"><i style="height:24.8%"></i><label>۲۶ آذر</label></div><div class="col" title="۲۷ آذر: ۲۷٫۲۹"><i style="height:16.6%"></i><label>۲۷ آذر</label></div><div class="col" title="۲۸ آذر: ۹۱٫۴۱"><i style="height:55.7%"></i><label>۲۸ آذر</label></div><div class="col" title="۲۹ آذر: ۱۶۴٫۱۴"><i style="height:100%"></i><label>۲۹ آذر</label></div><div class="col" title="۳۰ آذر: ۵۸٫۱۵"><i style="height:35.4%"></i><label>۳۰ آذر</label></div><div class="col" title="۱ دی: ۳۲٫۹۳"><i style="height:20.1%"></i><label>۱ دی</label></div><div class="col" title="۲ دی: ۳۹٫۵۴"><i style="height:24.1%"></i><label>۲ دی</label></div><div class="col" title="۳ دی: ۳۶٫۲۸"><i style="height:22.1%"></i><label>۳ دی</label></div><div class="col" title="۴ دی: ۱۲۸٫۶۸"><i style="height:78.4%"></i><label>۴ دی</label></div><div class="col" title="۵ تا ۹ دی: صفر هزینه ثبت‌شده"><i style="height:2px"></i><label>۵ تا ۹ دی</label></div>
-</div></article>
-</section>
-</main><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas-next/1.8.0/html2canvas.min.js" crossorigin="anonymous" defer></script><script src="script.js" defer></script></body></html>
+<body>
+<main class="page">
+  <header class="head"><div class="head-title"><div class="head-brand"><h1>داشبورد هزینه‌ها</h1><img class="brand-logo" src="assets/rasmesh/logo-rasmesh.png" alt="لوگوی رسمش"></div><p>نمای یکپارچه هزینه‌ها و تفکیک سرمایه‌ای و جاری</p></div><div class="head-actions"><button class="export-button export-control" id="exportPng" type="button" aria-label="دانلود تصویر PNG از داشبورد"><span class="export-icon" aria-hidden="true">⇩</span><span class="export-label">دانلود تصویر</span></button><div class="date">آخرین به‌روزرسانی: ۹ دی ۱۴۰۵</div></div></header>
+
+  <section class="cards" aria-label="شاخص‌های کلیدی">
+    <article class="card"><span>کل هزینهٔ ثبت‌شده</span><strong>۸۶۸٫۰۱</strong><small>میلیارد ریال</small></article>
+    <article class="card"><span>هزینهٔ تبلیغات</span><strong>۶۱۷٫۱۰</strong><small>میلیارد ریال</small></article>
+    <article class="card"><span>کاربر جذب‌شده</span><strong>۷۵٬۵۱۳</strong><small>نفر</small></article>
+    <article class="card"><span>میانگین هزینه به‌ازای کاربر</span><strong>۱۱٫۴۹۵ میلیون</strong><small>ریال</small></article>
+  </section>
+
+  <section class="main-panel panel" aria-labelledby="daily-title">
+    <div class="section-heading"><h2 id="daily-title">هزینهٔ روزانه به تفکیک سرفصل</h2><span class="unit">میلیارد ریال</span></div>
+    <div class="legend" aria-label="راهنمای سرفصل هزینه"><span><i class="dot ads"></i>تبلیغات</span><span><i class="dot incentive"></i>مشوق ثبت‌نام</span><span><i class="dot infra"></i>اپ و زیرساخت</span><span><i class="dot sms"></i>پیامک</span></div>
+    <div class="chart-wrap">
+      <div class="y-axis" aria-hidden="true"><span>۱۶۵</span><span>۱۱۰</span><span>۵۵</span><span>۰</span></div>
+      <div class="chart-area"><div class="chart" id="dailyChart" role="img" aria-label="نمودار میله‌ای انباشتهٔ هزینهٔ روزانه به تفکیک سرفصل"></div>
+        <div class="user-trend"><span class="trend-label">کاربران جذب‌شده در روز</span><svg id="userTrend" role="img" aria-label="روند روزانه کاربران جذب‌شده"></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lower-grid">
+    <article class="panel breakdown">
+      <h2>ترکیب هزینهٔ ثبت‌شده</h2>
+      <div class="mix" aria-label="ترکیب هزینه‌ها">
+        <span class="mix-ads" style="width:71.1%"></span><span class="mix-incentive" style="width:20.1%"></span><span class="mix-infra" style="width:8.1%"></span><span class="mix-sms" style="width:.7%"></span>
+      </div>
+      <div class="breakdown-list">
+        <div><i class="dot ads"></i><span>تبلیغات</span><b>۶۱۷٫۱۰ <small>میلیارد</small></b><em>۷۱٫۱٪</em></div>
+        <div><i class="dot incentive"></i><span>مشوق ثبت‌نام</span><b>۱۷۴٫۵۱ <small>میلیارد</small></b><em>۲۰٫۱٪</em></div>
+        <div><i class="dot infra"></i><span>اپ و زیرساخت</span><b>۷۰٫۱۶ <small>میلیارد</small></b><em>۸٫۱٪</em></div>
+        <div><i class="dot sms"></i><span>پیامک</span><b>۶٫۲۳ <small>میلیارد</small></b><em>۰٫۷٪</em></div>
+      </div>
+    </article>
+    <article class="panel cumulative">
+      <div class="section-heading"><h2>روند تجمعی هزینه</h2><span class="unit">میلیارد ریال</span></div>
+      <div class="cumulative-chart"><div class="cumulative-axis"><span>۸۶۸</span><span>۴۳۴</span><span>۰</span></div><svg id="cumulativeChart" role="img" aria-label="روند تجمعی هزینه از آغاز بازه"></svg></div>
+      <div class="cumulative-dates"><span>۲۳ آذر</span><span>۹ دی</span></div>
+    </article>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas-next/1.8.0/html2canvas.min.js" crossorigin="anonymous" defer></script>
+<script src="script.js" defer></script>
+</body>
+</html>
