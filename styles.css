@@ -72,8 +72,7 @@ body {
 .brand-logo {
   display: block;
   width: 110px;
-  height: 48px;
-  object-fit: contain;
+  height: auto;
 }
 
 .head p {
@@ -627,7 +626,7 @@ body {
 
   .brand-logo {
     width: 78px;
-    height: 36px;
+    height: auto;
   }
 
   .head-actions {
