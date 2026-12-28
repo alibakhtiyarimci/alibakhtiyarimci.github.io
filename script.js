@@ -26,7 +26,67 @@
   ];
   const number = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 }).format(value);
   const decimal = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
+  const precise = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 2 }).format(value);
   const svgNS = "http://www.w3.org/2000/svg";
+  const tooltip = document.createElement("div");
+  tooltip.className = "chart-tooltip";
+  tooltip.id = "chartTooltip";
+  tooltip.setAttribute("role", "tooltip");
+  tooltip.hidden = true;
+  document.body.append(tooltip);
+
+  const placeTooltip = (anchor, event) => {
+    const rect = anchor.getBoundingClientRect();
+    const x = event?.clientX ?? (rect.left + rect.width / 2);
+    const y = event?.clientY ?? rect.top;
+    tooltip.hidden = false;
+    const bounds = tooltip.getBoundingClientRect();
+    const left = Math.max(8, Math.min(x + 12, window.innerWidth - bounds.width - 8));
+    const top = y - bounds.height - 12 > 8 ? y - bounds.height - 12 : Math.min(y + 14, window.innerHeight - bounds.height - 8);
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${Math.max(8, top)}px`;
+  };
+  const showTooltip = (anchor, title, rows, event) => {
+    tooltip._anchor = anchor;
+    tooltip.replaceChildren();
+    const heading = document.createElement("strong");
+    heading.className = "chart-tooltip-title";
+    heading.textContent = title;
+    tooltip.append(heading);
+    rows.forEach(([labelText, valueText, color]) => {
+      const row = document.createElement("div");
+      row.className = "chart-tooltip-row";
+      const labelCell = document.createElement("span");
+      labelCell.className = "chart-tooltip-label";
+      if (color) {
+        const dot = document.createElement("i");
+        dot.className = "tooltip-dot";
+        dot.style.backgroundColor = `var(--${color})`;
+        labelCell.append(dot);
+      }
+      labelCell.append(document.createTextNode(labelText));
+      const valueCell = document.createElement("b");
+      valueCell.textContent = valueText;
+      row.append(labelCell, valueCell);
+      tooltip.append(row);
+    });
+    placeTooltip(anchor, event);
+  };
+  const hideTooltip = () => { tooltip.hidden = true; };
+
+  const totalRegistered = series.reduce((sum, item) => sum + daily.reduce((daySum, day) => daySum + day[item.key], 0), 0);
+  const categoryTotals = Object.fromEntries(series.map((item) => [item.key, daily.reduce((sum, day) => sum + day[item.key], 0)]));
+  const showMixTooltip = (segment, event) => {
+    const item = series.find(({ key }) => segment.classList.contains(`mix-${key}`));
+    if (!item) return;
+    const amount = categoryTotals[item.key];
+    const share = amount / totalRegistered * 100;
+    showTooltip(segment, item.name, [
+      ["هزینهٔ ثبت‌شده", `${precise(amount)} میلیارد ریال`, item.color],
+      ["سهم از کل", `${precise(share)}٪`],
+      ["کل هزینهٔ ثبت‌شده", `${precise(totalRegistered)} میلیارد ریال`]
+    ], event);
+  };
 
   document.querySelectorAll(".mix > span").forEach((segment) => {
     const percentage = Number.parseFloat(segment.style.width);
@@ -34,14 +94,37 @@
     label.className = "mix-label";
     label.textContent = `${decimal(percentage)}٪`;
     segment.append(label);
+    segment.tabIndex = 0;
+    segment.setAttribute("aria-describedby", tooltip.id);
     if (label.getBoundingClientRect().width + 6 > segment.getBoundingClientRect().width) label.remove();
   });
+  const mix = document.querySelector(".mix");
+  mix.addEventListener("pointerover", (event) => {
+    const segment = event.target.closest(".mix > span");
+    if (segment && !segment.contains(event.relatedTarget)) showMixTooltip(segment, event);
+  });
+  mix.addEventListener("pointermove", (event) => {
+    const segment = event.target.closest(".mix > span");
+    if (!segment) return;
+    if (tooltip._anchor !== segment) showMixTooltip(segment, event);
+    else placeTooltip(segment, event);
+  });
+  mix.addEventListener("pointerout", (event) => {
+    if (!mix.contains(event.relatedTarget)) hideTooltip();
+  });
+  mix.addEventListener("focusin", (event) => {
+    const segment = event.target.closest(".mix > span");
+    if (segment) { tooltip._anchor = segment; showMixTooltip(segment); }
+  });
+  mix.addEventListener("focusout", (event) => { if (!mix.contains(event.relatedTarget)) hideTooltip(); });
 
   daily.forEach((day) => {
     const total = series.reduce((sum, item) => sum + day[item.key], 0);
     const group = document.createElement("div");
     group.className = "day-group";
     group.setAttribute("aria-label", `${day.date}؛ هزینه ${decimal(total)} میلیارد ریال`);
+    group.tabIndex = 0;
+    group.setAttribute("aria-describedby", tooltip.id);
 
     const plot = document.createElement("div");
     plot.className = "bar-plot";
@@ -60,7 +143,10 @@
       const segment = document.createElement("div");
       segment.className = `segment ${item.color}`;
       segment.style.height = `${(amount / total) * 100}%`;
-      segment.title = `${item.name}: ${decimal(amount)} میلیارد ریال (${decimal((amount / total) * 100)}٪)`;
+      segment.tabIndex = 0;
+      segment.dataset.costKey = item.key;
+      segment.setAttribute("aria-label", `${item.name}: ${precise(amount)} میلیارد ریال، ${precise((amount / total) * 100)} درصد`);
+      segment.setAttribute("aria-describedby", tooltip.id);
       if ((amount / total) * (total / max) > 0.105) {
         const share = document.createElement("span");
         share.textContent = `${number(Math.round((amount / total) * 100))}٪`;
@@ -76,6 +162,51 @@
     group.append(plot, date);
     chart.append(group);
   });
+
+  const showDailyTooltip = (target, event) => {
+    const group = target.closest(".day-group");
+    if (!group) return;
+    const index = [...chart.querySelectorAll(".day-group")].indexOf(group);
+    const day = daily[index];
+    const dayTotal = series.reduce((sum, item) => sum + day[item.key], 0);
+    const selected = target.closest(".segment");
+    const rows = selected
+      ? (() => {
+          const item = series.find(({ key }) => key === selected.dataset.costKey);
+          const amount = day[item.key];
+          return [
+            ["هزینهٔ این سرفصل", `${precise(amount)} میلیارد ریال`, item.color],
+            ["سهم از هزینهٔ روز", `${precise(amount / dayTotal * 100)}٪`],
+            ["کل هزینهٔ روز", `${precise(dayTotal)} میلیارد ریال`],
+            ["کاربران جذب‌شده", `${number(day.users ?? 0)} نفر`]
+          ];
+        })()
+      : [
+          ...series.filter((item) => day[item.key] > 0).map((item) => [item.name, `${precise(day[item.key])} میلیارد ریال · ${precise(day[item.key] / dayTotal * 100)}٪`, item.color]),
+          ["جمع هزینهٔ روز", `${precise(dayTotal)} میلیارد ریال`],
+          ["کاربران جذب‌شده", `${number(day.users ?? 0)} نفر`]
+        ];
+    showTooltip(selected || group, day.date, rows, event);
+    tooltip._anchor = selected || group;
+  };
+  chart.addEventListener("pointerover", (event) => {
+    const target = event.target.closest(".segment, .day-group");
+    if (target && !target.contains(event.relatedTarget)) showDailyTooltip(target, event);
+  });
+  chart.addEventListener("pointermove", (event) => {
+    const target = event.target.closest(".segment, .day-group");
+    if (!target) return;
+    if (tooltip._anchor !== (target.closest(".segment") || target)) showDailyTooltip(target, event);
+    else placeTooltip(tooltip._anchor, event);
+  });
+  chart.addEventListener("pointerout", (event) => {
+    if (!chart.contains(event.relatedTarget)) hideTooltip();
+  });
+  chart.addEventListener("focusin", (event) => {
+    const target = event.target.closest(".segment, .day-group");
+    if (target) showDailyTooltip(target);
+  });
+  chart.addEventListener("focusout", (event) => { if (!chart.contains(event.relatedTarget)) hideTooltip(); });
 
   const drawLine = (svg, values, maxValue, fill = false, reverseX = false) => {
     const width = svg.clientWidth;

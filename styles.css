@@ -80,6 +80,15 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
 .mix-label { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 7px; font-weight: 700; white-space: nowrap; }
 .mix-incentive .mix-label { color: #3e300f; }
 .mix-ads, .mix-incentive, .mix-infra, .mix-sms { height: 100%; }
+.mix > span, .segment { cursor: help; }
+.mix > span:focus-visible, .segment:focus-visible, .day-group:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.chart-tooltip { position: fixed; z-index: 1000; width: max-content; min-width: 190px; max-width: min(290px, calc(100vw - 16px)); padding: 10px 12px; border: 1px solid #dce5e9; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 8px 26px #19394a24; direction: rtl; font-size: 11px; line-height: 1.5; pointer-events: none; }
+.chart-tooltip[hidden] { display: none; }
+.chart-tooltip-title { display: block; margin-bottom: 6px; color: var(--navy); font-size: 12px; }
+.chart-tooltip-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; border-top: 1px solid #edf1f3; }
+.chart-tooltip-label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.chart-tooltip-row b { color: var(--ink); font-size: 10px; text-align: left; }
+.tooltip-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; }
 .breakdown-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
 .breakdown-list > div { min-width: 0; display: grid; grid-template-columns: 10px 1fr auto auto; align-items: center; gap: 6px; font-size: 10px; }
 .breakdown-list b { font-size: 10px; white-space: nowrap; }
@@ -157,3 +166,4 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
 .capture-mode *, .capture-mode *::before, .capture-mode *::after { animation: none !important; transition: none !important; }
 .capture-mode .export-control { display: none !important; }
+.capture-mode .chart-tooltip { display: none !important; }
