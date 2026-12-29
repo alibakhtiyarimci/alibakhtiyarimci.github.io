@@ -1,6 +1,14 @@
  (async () => {
-  const report = window.RASMESH_REPORT_DATA;
-  if (!report) throw new Error("Generated dashboard data is missing");
+  const report = await new Promise((resolve, reject) => {
+    if (window.RASMESH_REPORT_DATA) return resolve(window.RASMESH_REPORT_DATA);
+    const dataScript = document.createElement("script");
+    dataScript.src = new URL("data/report-data.js", document.baseURI).href;
+    dataScript.onload = () => window.RASMESH_REPORT_DATA
+      ? resolve(window.RASMESH_REPORT_DATA)
+      : reject(new Error("Generated dashboard data is empty"));
+    dataScript.onerror = () => reject(new Error("Generated dashboard data could not be loaded"));
+    document.head.append(dataScript);
+  });
   const tomansPerBillion = 1_000_000_000;
   const daily = report.daily.map((day) => {
     const costs = Object.fromEntries(Object.entries(day.costs).map(([key, value]) => [key, value / tomansPerBillion]));
@@ -31,7 +39,9 @@
   const tri = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 3 }).format(value);
   const svgNS = "http://www.w3.org/2000/svg";
 
-  document.getElementById("reportDate").textContent = `آخرین به‌روزرسانی: ${report.reportDateLabel}`;
+  const reportDate = document.getElementById("reportDate");
+  reportDate.textContent = `آخرین به‌روزرسانی: ${report.reportDateLabel}`;
+  reportDate.dataset.state = "ready";
   document.getElementById("totalCost").textContent = precise(summary.totalCost);
   document.getElementById("advertisingCost").textContent = precise(summary.categoryTotals.ads || 0);
   document.getElementById("totalUsers").textContent = number(summary.totalUsers);
@@ -92,9 +102,10 @@
   const dateIndexes = [0];
   for (let index = 7; index < daily.length - 1; index += 7) dateIndexes.push(index);
   if (daily.length > 1) dateIndexes.push(daily.length - 1);
-  [...new Set(dateIndexes)].reverse().forEach((index) => {
+  [...new Set(dateIndexes)].forEach((index) => {
     const tick = document.createElement("span");
     tick.textContent = daily[index].label;
+    tick.style.left = `${((index + 0.5) / daily.length) * 100}%`;
     cacDates.append(tick);
   });
   const tooltip = document.createElement("div");
@@ -116,6 +127,13 @@
     tooltip.style.top = `${Math.max(8, top)}px`;
   };
   const showTooltip = (anchor, title, rows, event) => {
+    if (tooltip._anchor && tooltip._anchor !== anchor) tooltip._anchor.classList.remove("tooltip-active");
+    if (tooltip._groupAnchor && tooltip._groupAnchor !== anchor) tooltip._groupAnchor.classList.remove("tooltip-active");
+    const dayGroup = anchor.closest?.(".day-group");
+    if (tooltip._groupAnchor && tooltip._groupAnchor !== dayGroup) tooltip._groupAnchor.classList.remove("tooltip-active");
+    anchor.classList.add("tooltip-active");
+    if (dayGroup && dayGroup !== anchor) dayGroup.classList.add("tooltip-active");
+    tooltip._groupAnchor = dayGroup && dayGroup !== anchor ? dayGroup : null;
     tooltip._anchor = anchor;
     tooltip.replaceChildren();
     const heading = document.createElement("strong");
@@ -141,7 +159,13 @@
     });
     placeTooltip(anchor, event);
   };
-  const hideTooltip = () => { tooltip.hidden = true; };
+  const hideTooltip = () => {
+    tooltip._anchor?.classList.remove("tooltip-active");
+    tooltip._groupAnchor?.classList.remove("tooltip-active");
+    tooltip._anchor = null;
+    tooltip._groupAnchor = null;
+    tooltip.hidden = true;
+  };
 
   const totalRegistered = summary.totalCost;
   const categoryTotals = summary.categoryTotals;
@@ -301,18 +325,23 @@
       }
       svg.append(line);
       segment.forEach((point) => {
-        const circle = document.createElementNS(svgNS, "circle");
-        circle.setAttribute("cx", point.x);
-        circle.setAttribute("cy", point.y);
-        circle.setAttribute("r", fill ? "2.2" : "2.8");
-        circle.setAttribute("class", fill ? "cac-point" : "users-point");
-        const title = document.createElementNS(svgNS, "title");
         const pointDay = daily[point.index];
-        title.textContent = fill
-          ? `${pointDay.label}: CAC ${decimal(point.value)} میلیون تومان؛ هزینهٔ جذب تجمعی ${precise(pointDay.cumulativeAcquisitionCost)} میلیارد تومان؛ ${number(pointDay.cumulativeUsers)} کاربر جذب‌شده تا این روز`
-          : `${pointDay.label}: ${decimal(point.value)} کاربر جذب‌شده`;
-        circle.append(title);
-        svg.append(circle);
+        const mark = document.createElementNS(svgNS, "g");
+        mark.setAttribute("class", "cac-mark");
+        mark.setAttribute("transform", `translate(${point.x} ${point.y})`);
+        mark.setAttribute("data-cac-index", point.index);
+        mark.setAttribute("tabindex", "0");
+        mark.setAttribute("role", "img");
+        mark.setAttribute("aria-label", `${pointDay.label}: CAC ${precise(point.value)} میلیون تومان به‌ازای کاربر`);
+        mark.setAttribute("aria-describedby", tooltip.id);
+        const hitArea = document.createElementNS(svgNS, "circle");
+        hitArea.setAttribute("class", "cac-hit");
+        hitArea.setAttribute("r", "9");
+        const dot = document.createElementNS(svgNS, "circle");
+        dot.setAttribute("class", "cac-point");
+        dot.setAttribute("r", "2.5");
+        mark.append(hitArea, dot);
+        svg.append(mark);
       });
       segment = [];
     };
@@ -322,6 +351,24 @@
       else segment.push(point);
     });
     addSegment();
+    const axisY = height - 1;
+    const axis = document.createElementNS(svgNS, "line");
+    axis.setAttribute("x1", "0");
+    axis.setAttribute("x2", width);
+    axis.setAttribute("y1", axisY);
+    axis.setAttribute("y2", axisY);
+    axis.setAttribute("class", "cac-x-axis");
+    svg.append(axis);
+    dateIndexes.forEach((index) => {
+      const x = (index + 0.5) * width / values.length;
+      const tick = document.createElementNS(svgNS, "line");
+      tick.setAttribute("x1", x);
+      tick.setAttribute("x2", x);
+      tick.setAttribute("y1", axisY);
+      tick.setAttribute("y2", axisY - 5);
+      tick.setAttribute("class", "cac-x-tick");
+      svg.append(tick);
+    });
   };
 
   const userTrend = document.getElementById("userTrend");
@@ -329,6 +376,7 @@
   const cumulativeCac = daily.map((day) => day.cumulativeCacMillion);
   const cumulativeUsers = daily.map((day) => day.cumulativeUsers);
   const renderTrends = () => {
+    hideTooltip();
     const width = userTrend.clientWidth;
     const height = userTrend.clientHeight;
     if (!width || !height) return;
@@ -389,6 +437,36 @@
     drawLine(cacChart, cumulativeCac, cacMax, true);
   };
   renderTrends();
+  const showCacTooltip = (target, event) => {
+    const mark = target.closest(".cac-mark");
+    if (!mark) return;
+    const day = daily[Number(mark.getAttribute("data-cac-index"))];
+    showTooltip(mark, day.label, [
+      ["CAC تا این روز", `${precise(day.cumulativeCacMillion)} میلیون تومان به‌ازای کاربر`, "teal"],
+      ["هزینهٔ جذب تجمعی", `${precise(day.cumulativeAcquisitionCost)} میلیارد تومان`],
+      ["کاربران جذب‌شدهٔ تجمعی", `${number(day.cumulativeUsers)} نفر`]
+    ], event);
+  };
+  cacChart.addEventListener("pointerover", (event) => {
+    const mark = event.target.closest(".cac-mark");
+    if (mark && !mark.contains(event.relatedTarget)) showCacTooltip(mark, event);
+  });
+  cacChart.addEventListener("pointermove", (event) => {
+    const mark = event.target.closest(".cac-mark");
+    if (!mark) return;
+    if (tooltip._anchor !== mark) showCacTooltip(mark, event);
+    else placeTooltip(mark, event);
+  });
+  cacChart.addEventListener("pointerout", (event) => {
+    if (!event.relatedTarget?.closest?.(".cac-mark")) hideTooltip();
+  });
+  cacChart.addEventListener("focusin", (event) => {
+    const mark = event.target.closest(".cac-mark");
+    if (mark) showCacTooltip(mark);
+  });
+  cacChart.addEventListener("focusout", (event) => {
+    if (!event.relatedTarget?.closest?.(".cac-mark")) hideTooltip();
+  });
   window.addEventListener("resize", renderTrends);
 
   const button = document.getElementById("exportPng");
@@ -423,5 +501,5 @@
 })().catch((error) => {
   console.error("Dashboard data could not be loaded", error);
   const date = document.getElementById("reportDate");
-  if (date) date.textContent = "بارگذاری داده‌های گزارش ناموفق بود";
+  if (date) { date.textContent = "بارگذاری داده‌های گزارش ناموفق بود"; date.dataset.state = "error"; }
 });

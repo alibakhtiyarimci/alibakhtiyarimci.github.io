@@ -10,7 +10,7 @@
 </head>
 <body>
 <main class="page">
-  <header class="head"><div class="head-title"><div class="head-brand"><h1>داشبورد هزینه‌ها</h1><img class="brand-logo" src="assets/rasmesh/logo-rasmesh.png" alt="لوگوی رسمش"></div><p>نمای یکپارچه هزینه‌ها و تفکیک سرمایه‌ای و جاری</p></div><div class="head-actions"><button class="export-button export-control" id="exportPng" type="button" aria-label="دانلود تصویر PNG از داشبورد"><span class="export-icon" aria-hidden="true">⇩</span><span class="export-label">دانلود تصویر</span></button><div class="date" id="reportDate">در حال بارگذاری داده‌ها…</div></div></header>
+  <header class="head"><div class="head-title"><div class="head-brand"><h1>داشبورد هزینه‌ها</h1><img class="brand-logo" src="assets/rasmesh/logo-rasmesh.png" alt="لوگوی رسمش"></div><p>نمای یکپارچه هزینه‌ها و تفکیک سرمایه‌ای و جاری</p></div><div class="head-actions"><button class="export-button export-control" id="exportPng" type="button" aria-label="دانلود تصویر PNG از داشبورد"><span class="export-icon" aria-hidden="true">⇩</span><span class="export-label">دانلود تصویر</span></button><div class="date" id="reportDate" data-state="loading">در حال بارگذاری داده‌ها…</div></div></header>
 
   <section class="cards" aria-label="شاخص‌های کلیدی">
     <article class="card"><span>کل هزینهٔ ثبت‌شده</span><strong id="totalCost">—</strong><small>میلیارد تومان</small></article>
@@ -64,7 +64,6 @@
     </article>
   </section>
 </main>
-<script src="data/report-data.js" defer></script>
 <script src="script.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas-next/1.8.0/html2canvas.min.js" crossorigin="anonymous" defer></script>
 </body>
