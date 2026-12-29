@@ -1,33 +1,102 @@
-(() => {
-  const daily = [
-    { date: "۲۳ آذر", ads: 36.275578, incentive: 0, infra: 70.15932, sms: 0, users: 2150 },
-    { date: "۲۴ آذر", ads: 83.562832, incentive: 12.204, infra: 0, sms: 0, users: 6204 },
-    { date: "۲۵ آذر", ads: 46.650524, incentive: 0, infra: 0, sms: 0, users: 5631 },
-    { date: "۲۶ آذر", ads: 40.729942, incentive: 0, infra: 0, sms: 0, users: 8871 },
-    { date: "۲۷ آذر", ads: 27.294886, incentive: 0, infra: 0, sms: 0, users: 9304 },
-    { date: "۲۸ آذر", ads: 33.62634, incentive: 57.788, infra: 0, sms: 0, users: 5314 },
-    { date: "۲۹ آذر", ads: 69.8125472, incentive: 88.098, infra: 0, sms: 6.233117264, users: 4903 },
-    { date: "۳۰ آذر", ads: 49.6994946, incentive: 8.448, infra: 0, sms: 0, users: 3393 },
-    { date: "۱ دی", ads: 24.951902, incentive: 7.974, infra: 0, sms: 0, users: 3004 },
-    { date: "۲ دی", ads: 39.5395725, incentive: 0, infra: 0, sms: 0, users: 3895 },
-    { date: "۳ دی", ads: 36.2796495, incentive: 0, infra: 0, sms: 0, users: 6141 },
-    { date: "۴ دی", ads: 128.680263, incentive: 0, infra: 0, sms: 0, users: 9396 },
-    { date: "۵ دی", ads: 0, incentive: 0, infra: 0, sms: 0, users: 6304 },
-    { date: "۶ دی", ads: 0, incentive: 0, infra: 0, sms: 0, users: 1003 },
-  ];
+ (async () => {
+  const report = window.RASMESH_REPORT_DATA;
+  if (!report) throw new Error("Generated dashboard data is missing");
+  const tomansPerBillion = 1_000_000_000;
+  const daily = report.daily.map((day) => {
+    const costs = Object.fromEntries(Object.entries(day.costs).map(([key, value]) => [key, value / tomansPerBillion]));
+    return {
+      ...day,
+      costs,
+      ...costs,
+      total: day.total / tomansPerBillion,
+      cumulativeAcquisitionCost: day.cumulativeAcquisitionCost / tomansPerBillion,
+      cumulativeCacMillion: day.cumulativeCacToman === null ? null : day.cumulativeCacToman / 1_000_000
+    };
+  });
+  const series = report.categories;
+  const summary = {
+    ...report.summary,
+    categoryTotals: Object.fromEntries(Object.entries(report.summary.categoryTotals).map(([key, value]) => [key, value / tomansPerBillion])),
+    totalCost: report.summary.totalCost / tomansPerBillion,
+    cacMillion: report.summary.cacToman / 1_000_000,
+    chartMax: report.summary.chartMax / tomansPerBillion,
+  };
+  const accounting = Object.fromEntries(Object.entries(report.accounting).map(([key, value]) => [key, value / tomansPerBillion]));
   const chart = document.getElementById("dailyChart");
   chart.style.setProperty("--day-count", daily.length);
-  const max = 165;
-  const series = [
-    { key: "ads", name: "تبلیغات", color: "ads" },
-    { key: "incentive", name: "مشوق ثبت‌نام", color: "incentive" },
-    { key: "infra", name: "اپ و زیرساخت", color: "infra" },
-    { key: "sms", name: "پیامک", color: "sms" }
-  ];
+  const max = summary.chartMax;
   const number = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 0 }).format(value);
   const decimal = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
   const precise = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 2 }).format(value);
+  const tri = (value) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 3 }).format(value);
   const svgNS = "http://www.w3.org/2000/svg";
+
+  document.getElementById("reportDate").textContent = `آخرین به‌روزرسانی: ${report.reportDateLabel}`;
+  document.getElementById("totalCost").textContent = precise(summary.totalCost);
+  document.getElementById("advertisingCost").textContent = precise(summary.categoryTotals.ads || 0);
+  document.getElementById("totalUsers").textContent = number(summary.totalUsers);
+  document.getElementById("cac").textContent = tri(summary.cacMillion);
+  document.getElementById("opexAmount").textContent = `${precise(accounting.opex)} میلیارد تومان`;
+  document.getElementById("capexAmount").textContent = `${tri(accounting.capex)} میلیارد تومان`;
+  document.getElementById("developmentAmount").textContent = `${precise(accounting.unclassifiedDevelopment)} میلیارد تومان`;
+
+  const legend = document.getElementById("costLegend");
+  const mix = document.getElementById("costMix");
+  const breakdown = document.getElementById("breakdownList");
+  series.forEach((item) => {
+    const key = item.key;
+    const total = summary.categoryTotals[key] || 0;
+    const share = summary.categoryShares[key] || 0;
+    const legendItem = document.createElement("span");
+    const dot = document.createElement("i");
+    dot.className = `dot ${item.color}`;
+    legendItem.append(dot, document.createTextNode(item.name));
+    legend.append(legendItem);
+
+    const mixSegment = document.createElement("span");
+    mixSegment.className = `mix-${item.color}`;
+    mixSegment.style.width = `${share}%`;
+    mixSegment.dataset.costKey = key;
+    mix.append(mixSegment);
+
+    const row = document.createElement("div");
+    const rowDot = document.createElement("i");
+    rowDot.className = `dot ${item.color}`;
+    const rowName = document.createElement("span");
+    rowName.textContent = item.name;
+    const rowTotal = document.createElement("b");
+    rowTotal.append(document.createTextNode(precise(total) + " "));
+    const rowUnit = document.createElement("small");
+    rowUnit.textContent = "میلیارد تومان";
+    rowTotal.append(rowUnit);
+    const rowShare = document.createElement("em");
+    rowShare.textContent = `${precise(share)}٪`;
+    row.append(rowDot, rowName, rowTotal, rowShare);
+    breakdown.append(row);
+  });
+
+  const setAxis = (selector, values, format = number) => {
+    const axis = document.querySelector(selector);
+    axis.replaceChildren(...values.map((value) => {
+      const tick = document.createElement("span");
+      tick.textContent = format(value);
+      return tick;
+    }));
+  };
+  setAxis("#costAxis", [max, Math.round(max * 2 / 3), Math.round(max / 3), 0]);
+  setAxis("#usersAxis", [summary.usersMax, Math.round(summary.usersMax / 2), 0]);
+  const validCacValues = daily.map((day) => day.cumulativeCacMillion).filter((value) => value !== null);
+  const cacMax = Math.max(0.5, Math.ceil(Math.max(...validCacValues, 0.5) * 2) / 2);
+  setAxis("#cacAxis", [cacMax, cacMax / 2, 0], precise);
+  const cacDates = document.getElementById("cacDates");
+  const dateIndexes = [0];
+  for (let index = 7; index < daily.length - 1; index += 7) dateIndexes.push(index);
+  if (daily.length > 1) dateIndexes.push(daily.length - 1);
+  [...new Set(dateIndexes)].reverse().forEach((index) => {
+    const tick = document.createElement("span");
+    tick.textContent = daily[index].label;
+    cacDates.append(tick);
+  });
   const tooltip = document.createElement("div");
   tooltip.className = "chart-tooltip";
   tooltip.id = "chartTooltip";
@@ -74,17 +143,17 @@
   };
   const hideTooltip = () => { tooltip.hidden = true; };
 
-  const totalRegistered = series.reduce((sum, item) => sum + daily.reduce((daySum, day) => daySum + day[item.key], 0), 0);
-  const categoryTotals = Object.fromEntries(series.map((item) => [item.key, daily.reduce((sum, day) => sum + day[item.key], 0)]));
+  const totalRegistered = summary.totalCost;
+  const categoryTotals = summary.categoryTotals;
   const showMixTooltip = (segment, event) => {
-    const item = series.find(({ key }) => segment.classList.contains(`mix-${key}`));
+    const item = series.find(({ key }) => key === segment.dataset.costKey);
     if (!item) return;
     const amount = categoryTotals[item.key];
-    const share = amount / totalRegistered * 100;
+    const share = summary.categoryShares[item.key] || 0;
     showTooltip(segment, item.name, [
-      ["هزینهٔ ثبت‌شده", `${precise(amount)} میلیارد ریال`, item.color],
+      ["هزینهٔ ثبت‌شده", `${precise(amount)} میلیارد تومان`, item.color],
       ["سهم از کل", `${precise(share)}٪`],
-      ["کل هزینهٔ ثبت‌شده", `${precise(totalRegistered)} میلیارد ریال`]
+      ["کل هزینهٔ ثبت‌شده", `${precise(totalRegistered)} میلیارد تومان`]
     ], event);
   };
 
@@ -95,10 +164,10 @@
     label.textContent = `${decimal(percentage)}٪`;
     segment.append(label);
     segment.tabIndex = 0;
+    segment.setAttribute("aria-label", `${series.find(({ key }) => key === segment.dataset.costKey)?.name || ""}: ${precise(percentage)} درصد از هزینهٔ ثبت‌شده`);
     segment.setAttribute("aria-describedby", tooltip.id);
     if (label.getBoundingClientRect().width + 6 > segment.getBoundingClientRect().width) label.remove();
   });
-  const mix = document.querySelector(".mix");
   mix.addEventListener("pointerover", (event) => {
     const segment = event.target.closest(".mix > span");
     if (segment && !segment.contains(event.relatedTarget)) showMixTooltip(segment, event);
@@ -119,10 +188,10 @@
   mix.addEventListener("focusout", (event) => { if (!mix.contains(event.relatedTarget)) hideTooltip(); });
 
   daily.forEach((day) => {
-    const total = series.reduce((sum, item) => sum + day[item.key], 0);
+    const total = day.total;
     const group = document.createElement("div");
     group.className = "day-group";
-    group.setAttribute("aria-label", `${day.date}؛ هزینه ${decimal(total)} میلیارد ریال`);
+    group.setAttribute("aria-label", `${day.label}؛ هزینه ${decimal(total)} میلیارد تومان`);
     group.tabIndex = 0;
     group.setAttribute("aria-describedby", tooltip.id);
 
@@ -142,14 +211,14 @@
       if (!amount) return;
       const segment = document.createElement("div");
       segment.className = `segment ${item.color}`;
-      segment.style.height = `${(amount / total) * 100}%`;
+      segment.style.height = `${day.costShares[item.key]}%`;
       segment.tabIndex = 0;
       segment.dataset.costKey = item.key;
-      segment.setAttribute("aria-label", `${item.name}: ${precise(amount)} میلیارد ریال، ${precise((amount / total) * 100)} درصد`);
+      segment.setAttribute("aria-label", `${item.name}: ${precise(amount)} میلیارد تومان، ${precise(day.costShares[item.key])} درصد`);
       segment.setAttribute("aria-describedby", tooltip.id);
-      if ((amount / total) * (total / max) > 0.105) {
+      if (day.costShares[item.key] * (total / max) / 100 > 0.105) {
         const share = document.createElement("span");
-        share.textContent = `${number(Math.round((amount / total) * 100))}٪`;
+        share.textContent = `${number(Math.round(day.costShares[item.key]))}٪`;
         segment.append(share);
       }
       bar.append(segment);
@@ -158,7 +227,7 @@
 
     const date = document.createElement("span");
     date.className = "day-date";
-    date.textContent = day.date;
+    date.textContent = day.label;
     group.append(plot, date);
     chart.append(group);
   });
@@ -168,25 +237,24 @@
     if (!group) return;
     const index = [...chart.querySelectorAll(".day-group")].indexOf(group);
     const day = daily[index];
-    const dayTotal = series.reduce((sum, item) => sum + day[item.key], 0);
     const selected = target.closest(".segment");
     const rows = selected
       ? (() => {
           const item = series.find(({ key }) => key === selected.dataset.costKey);
           const amount = day[item.key];
           return [
-            ["هزینهٔ این سرفصل", `${precise(amount)} میلیارد ریال`, item.color],
-            ["سهم از هزینهٔ روز", `${precise(amount / dayTotal * 100)}٪`],
-            ["کل هزینهٔ روز", `${precise(dayTotal)} میلیارد ریال`],
+            ["هزینهٔ این سرفصل", `${precise(amount)} میلیارد تومان`, item.color],
+            ["سهم از هزینهٔ روز", `${precise(day.costShares[item.key])}٪`],
+            ["کل هزینهٔ روز", `${precise(day.total)} میلیارد تومان`],
             ["کاربران جذب‌شده", `${number(day.users ?? 0)} نفر`]
           ];
         })()
       : [
-          ...series.filter((item) => day[item.key] > 0).map((item) => [item.name, `${precise(day[item.key])} میلیارد ریال · ${precise(day[item.key] / dayTotal * 100)}٪`, item.color]),
-          ["جمع هزینهٔ روز", `${precise(dayTotal)} میلیارد ریال`],
+          ...series.filter((item) => day[item.key] > 0).map((item) => [item.name, `${precise(day[item.key])} میلیارد تومان · ${precise(day.costShares[item.key])}٪`, item.color]),
+          ["جمع هزینهٔ روز", `${precise(day.total)} میلیارد تومان`],
           ["کاربران جذب‌شده", `${number(day.users ?? 0)} نفر`]
         ];
-    showTooltip(selected || group, day.date, rows, event);
+    showTooltip(selected || group, day.label, rows, event);
     tooltip._anchor = selected || group;
   };
   chart.addEventListener("pointerover", (event) => {
@@ -224,11 +292,11 @@
       if (!segment.length) return;
       const line = document.createElementNS(svgNS, "polyline");
       line.setAttribute("points", segment.map((point) => `${point.x},${point.y}`).join(" "));
-      line.setAttribute("class", fill ? "cumulative-line" : "users-line");
+      line.setAttribute("class", fill ? "cac-line" : "users-line");
       if (fill && segment.length > 1) {
         const area = document.createElementNS(svgNS, "polygon");
         area.setAttribute("points", `${segment[0].x},${height} ${segment.map((point) => `${point.x},${point.y}`).join(" ")} ${segment[segment.length - 1].x},${height}`);
-        area.setAttribute("class", "cumulative-area");
+        area.setAttribute("class", "cac-area");
         svg.append(area);
       }
       svg.append(line);
@@ -237,9 +305,12 @@
         circle.setAttribute("cx", point.x);
         circle.setAttribute("cy", point.y);
         circle.setAttribute("r", fill ? "2.2" : "2.8");
-        circle.setAttribute("class", fill ? "cumulative-point" : "users-point");
+        circle.setAttribute("class", fill ? "cac-point" : "users-point");
         const title = document.createElementNS(svgNS, "title");
-        title.textContent = `${daily[point.index].date}: ${decimal(point.value)} ${fill ? "میلیارد ریال تجمعی" : "کاربر جذب‌شده"}`;
+        const pointDay = daily[point.index];
+        title.textContent = fill
+          ? `${pointDay.label}: CAC ${decimal(point.value)} میلیون تومان؛ هزینهٔ جذب تجمعی ${precise(pointDay.cumulativeAcquisitionCost)} میلیارد تومان؛ ${number(pointDay.cumulativeUsers)} کاربر جذب‌شده تا این روز`
+          : `${pointDay.label}: ${decimal(point.value)} کاربر جذب‌شده`;
         circle.append(title);
         svg.append(circle);
       });
@@ -254,17 +325,9 @@
   };
 
   const userTrend = document.getElementById("userTrend");
-  const cumulativeChart = document.getElementById("cumulativeChart");
-  const cumulative = [];
-  const cumulativeUsers = [];
-  let acquired = 0;
-  daily.reduce((sum, day) => {
-    const total = series.reduce((daySum, item) => daySum + day[item.key], 0);
-    cumulative.push(sum + total);
-    acquired += day.users || 0;
-    cumulativeUsers.push(acquired);
-    return sum + total;
-  }, 0);
+  const cacChart = document.getElementById("cacChart");
+  const cumulativeCac = daily.map((day) => day.cumulativeCacMillion);
+  const cumulativeUsers = daily.map((day) => day.cumulativeUsers);
   const renderTrends = () => {
     const width = userTrend.clientWidth;
     const height = userTrend.clientHeight;
@@ -274,11 +337,10 @@
     const barPlots = [...chart.querySelectorAll(".bar-plot")];
     const svgLeft = userTrend.getBoundingClientRect().left;
     daily.forEach((day, index) => {
-      if (day.users === null) return;
       const box = barPlots[index].getBoundingClientRect();
       const center = box.left + box.width / 2 - svgLeft;
       const barWidth = Math.max(5, Math.min(14, box.width * 0.48));
-      const barHeight = Math.max(2, (day.users / 10000) * (height - 9));
+      const barHeight = Math.max(2, (day.users / summary.usersMax) * (height - 9));
       const barTop = height - 4 - barHeight;
       const rect = document.createElementNS(svgNS, "rect");
       rect.setAttribute("x", center - barWidth / 2);
@@ -288,7 +350,7 @@
       rect.setAttribute("rx", "3");
       rect.setAttribute("class", "users-bar");
       const title = document.createElementNS(svgNS, "title");
-      title.textContent = `${day.date}: ${number(day.users)} کاربر جذب‌شده`;
+      title.textContent = `${day.label}: ${number(day.users)} کاربر جذب‌شده`;
       rect.append(title);
       const value = document.createElementNS(svgNS, "text");
       value.setAttribute("x", center);
@@ -306,7 +368,7 @@
       const box = barPlots[index].getBoundingClientRect();
       return {
         x: box.left + box.width / 2 - chartRect.left,
-        y: box.top - chartRect.top + box.height * (1 - cumulativeUsers[index] / 80000)
+        y: box.top - chartRect.top + box.height * (1 - cumulativeUsers[index] / summary.usersMax)
       };
     });
     const cumulativeLine = document.createElementNS(svgNS, "polyline");
@@ -320,18 +382,17 @@
       circle.setAttribute("r", "2.5");
       circle.setAttribute("class", "acquired-cumulative-point");
       const title = document.createElementNS(svgNS, "title");
-      title.textContent = `${daily[index].date}: ${number(cumulativeUsers[index])} کاربر تجمعی`;
+      title.textContent = `${daily[index].label}: ${number(cumulativeUsers[index])} کاربر تجمعی`;
       circle.append(title);
       cumulativeSvg.append(circle);
     });
-    drawLine(cumulativeChart, cumulative, 900, true);
+    drawLine(cacChart, cumulativeCac, cacMax, true);
   };
   renderTrends();
   window.addEventListener("resize", renderTrends);
 
   const button = document.getElementById("exportPng");
   const label = button.querySelector(".export-label");
-  const pad = (value) => String(value).padStart(2, "0");
   button.addEventListener("click", async () => {
     if (typeof window.html2canvas !== "function") {
       label.textContent = "اتصال تصویر در دسترس نیست";
@@ -346,10 +407,8 @@
         backgroundColor: "#ffffff", scale: Math.min(window.devicePixelRatio || 1, 2), useCORS: true, logging: false,
         onclone: (clonedDocument) => clonedDocument.documentElement.classList.add("capture-mode")
       });
-      const now = new Date();
-      const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
       const link = document.createElement("a");
-      link.download = `rasmesh-finance-report-${stamp}.png`;
+      link.download = `rasmesh-finance-report-${report.reportDate}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     } catch (error) {
@@ -361,4 +420,8 @@
       if (label.textContent === "در حال آماده‌سازی…") label.textContent = "دانلود تصویر";
     }
   });
-})();
+})().catch((error) => {
+  console.error("Dashboard data could not be loaded", error);
+  const date = document.getElementById("reportDate");
+  if (date) date.textContent = "بارگذاری داده‌های گزارش ناموفق بود";
+});

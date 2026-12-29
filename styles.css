@@ -80,6 +80,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
 .dot.incentive, .segment.incentive, .mix-incentive { background: var(--orange); }
 .dot.infra, .segment.infra, .mix-infra { background: var(--purple); }
 .dot.sms, .segment.sms, .mix-sms { background: var(--coral); }
+.dot.awards, .segment.awards, .mix-awards { background: #31856e; }
+.dot.ussd, .segment.ussd, .mix-ussd { background: #567487; }
+.dot.callcenter, .segment.callcenter, .mix-callcenter { background: #aa638c; }
 .chart-wrap { width: calc(100% + 40px); margin-right: -40px; display: grid; flex: 1; min-height: 230px; grid-template-columns: 36px minmax(0, 1fr) 40px; direction: ltr; }
 .y-axis { height: calc(100% - 78px); display: flex; flex-direction: column; justify-content: space-between; padding: 17px 4px 18px 0; color: var(--muted); font-size: 9px; text-align: right; }
 .right-axis { height: calc(100% - 78px); display: flex; flex-direction: column; justify-content: space-between; padding: 17px 0 18px 4px; color: var(--teal); font-size: 8px; text-align: left; white-space: nowrap; }
@@ -101,14 +104,14 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
 .users-bar { fill: var(--teal); }
 .user-value { fill: var(--ink); font-size: 8px; font-family: inherit; font-weight: 600; }
 
-.lower-grid { display: grid; grid-template-columns: .78fr .78fr 1.44fr; gap: 10px; height: 214px; flex: none; margin-top: 10px; }
+.lower-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr) minmax(0, .9fr); gap: 10px; height: 214px; flex: none; margin-top: 10px; }
 .lower-grid .panel { min-height: 0; overflow: hidden; }
-.breakdown h2, .cumulative h2 { margin-bottom: 9px; }
+.breakdown h2, .cac-trend h2 { margin-bottom: 9px; }
 .mix { width: 100%; height: 22px; display: flex; direction: ltr; overflow: hidden; margin: 9px 0 10px; border-radius: 999px; }
 .mix > span { position: relative; height: 100%; flex: none; }
 .mix-label { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 7px; font-weight: 700; white-space: nowrap; }
 .mix-incentive .mix-label { color: #3e300f; }
-.mix-ads, .mix-incentive, .mix-infra, .mix-sms { height: 100%; }
+.mix-ads, .mix-incentive, .mix-infra, .mix-sms, .mix-awards, .mix-ussd, .mix-callcenter { height: 100%; }
 .mix > span, .segment { cursor: help; }
 .mix > span:focus-visible, .segment:focus-visible, .day-group:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .chart-tooltip { position: fixed; z-index: 1000; width: max-content; min-width: 190px; max-width: min(290px, calc(100vw - 16px)); padding: 10px 12px; border: 1px solid #dce5e9; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 8px 26px #19394a24; direction: rtl; font-size: 11px; line-height: 1.5; pointer-events: none; }
@@ -123,17 +126,18 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
 .breakdown-list b { font-size: 10px; white-space: nowrap; }
 .breakdown-list small { color: var(--muted); font-size: 8px; font-weight: 400; }
 .breakdown-list em { color: var(--muted); font-size: 9px; font-style: normal; }
-.cumulative-chart { height: 116px; display: grid; grid-template-columns: 30px minmax(0, 1fr); direction: ltr; }
-.cumulative-axis { display: flex; flex-direction: column; justify-content: space-between; padding: 3px 4px 2px 0; color: var(--muted); font-size: 8px; text-align: right; }
-#cumulativeChart { width: 100%; height: 100%; overflow: visible; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50% - 1px), #edf1f3 calc(50% - 1px), #edf1f3 50%); }
-.cumulative-area { fill: #dcefebaa; }
-.cumulative-line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.cumulative-point { fill: #fff; stroke: var(--teal); stroke-width: 1.5; }
-.cumulative-dates { display: flex; justify-content: space-between; padding: 4px 2px 0; color: var(--muted); font-size: 9px; }
+.cac-chart { height: 130px; display: grid; grid-template-columns: 34px minmax(0, 1fr); direction: ltr; }
+.cac-axis { display: flex; flex-direction: column; justify-content: space-between; padding: 3px 4px 2px 0; color: var(--muted); font-size: 8px; text-align: right; }
+#cacChart { width: 100%; height: 100%; overflow: visible; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(50% - 1px), #edf1f3 calc(50% - 1px), #edf1f3 50%); }
+.cac-area { fill: #dcefebaa; }
+.cac-line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cac-point { fill: #fff; stroke: var(--teal); stroke-width: 1.5; }
+.cac-dates { display: flex; justify-content: space-between; padding: 4px 2px 0; color: var(--muted); font-size: 9px; }
 .accounting h2 { margin-bottom: 9px; }
-.accounting-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.accounting-items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .classbox { min-width: 0; padding: 9px 10px; background: #f7f9fa; border-right: 3px solid var(--teal); border-radius: 10px; }
 .classbox.cap { border-color: var(--orange); }
+.classbox.unclassified { border-color: var(--purple); }
 .classbox span { display: block; color: var(--muted); font-size: 9px; }
 .classbox strong { display: block; margin: 4px 0; color: var(--teal); font-size: 12px; }
 .classbox.cap strong { color: #a97517; }
@@ -174,7 +178,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
   .user-value { font-size: 6px; }
   .lower-grid { grid-template-columns: 1fr; height: auto; }
   .lower-grid .panel { min-height: 175px; }
-  .accounting-items { grid-template-columns: 1fr 1fr; }
+  .accounting-items { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .card strong { font-size: 17px; }
@@ -184,7 +188,6 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Modam"
   .day-date { font-size: 6px; }
   .user-value { font-size: 5px; }
   .breakdown-list { gap: 8px 5px; }
-  .accounting-items { grid-template-columns: 1fr; }
 }
 @media print {
   @page { size: A4 landscape; margin: 0; }
